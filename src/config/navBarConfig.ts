@@ -135,6 +135,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		external: true,
 		pageKey: "github",
 	},
+	ToDo: {
+		name: i18n(I18nKey.todo),
+		url: "/todo/",
+		icon: "material-symbols:edit-document-outline-rounded",
+		pageKey: "todo",
+	},
 };
 
 const defaultNavBarConfig: NavBarConfig = {

@@ -152,6 +152,7 @@ const defaultNavBarConfig: NavBarConfig = {
 		LinkPresets.Anime,
 		LinkPresets.Compass,
 		LinkPresets.Albums,
+		LinkPresets.ToDo,
 		{
 			name: i18n(I18nKey.more),
 			icon: "material-symbols:apps-rounded",

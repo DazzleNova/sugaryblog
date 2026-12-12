@@ -136,7 +136,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		pageKey: "github",
 	},
 	ToDo: {
-		name: i18n(I18nKey.todo),
+		name: "Todo",
 		url: "/todo/",
 		icon: "material-symbols:edit-document-outline-rounded",
 		pageKey: "todo",
@@ -152,6 +152,7 @@ const defaultNavBarConfig: NavBarConfig = {
 		LinkPresets.Anime,
 		LinkPresets.Compass,
 		LinkPresets.Albums,
+		LinkPresets.Todo
 		{
 			name: i18n(I18nKey.more),
 			icon: "material-symbols:apps-rounded",
@@ -167,7 +168,6 @@ const defaultNavBarConfig: NavBarConfig = {
 				// LinkPresets.Tags,
 				LinkPresets.About,
 				LinkPresets.GitHub,
-				LinkPresets.Todo,
 			],
 		},
 	],

@@ -1,44 +1,58 @@
 <script lang="ts">
 /**
- * 番剧页主体（有机体）：页头 + 状态筛选 chips + 实时搜索 + 双布局（grid/list）+ 分页。
- * 数据由页面层经 utils/anime-data.getAnimeList() 构建期取得后以 props 传入；
- * 筛选状态与搜索同步 URL（?status= / ?q=），与友链/动态/相册页同一交互语言。
- *
- * 布局形态：番剧页独立偏好（localStorage `shirone:anime-layout-mode`，默认 grid 海报网格），
- * 不与博客文章列表偏好耦合；工具栏提供快速切换按钮，切类后逐卡 FLIP 平移。
+ * Books page body: header + status filter chips + live search
+ * + grid/list layout + pagination. Same interaction language as the anime page:
+ * filter state and query are synced to the URL (?status= / ?q= / ?page=).
  */
 import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import TextField from "@components/atoms/input/TextField.svelte";
-import AnimeCard from "@components/molecules/AnimeCard.svelte";
+import BookCard from "@components/molecules/BookCard.svelte";
 import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { ANIME_STATUS_META } from "@utils/anime/status";
 import { createListHistory } from "@utils/list-history";
 import { flipFromRect } from "@utils/motion";
 import { normalizePage, normalizePageSize } from "@utils/pagination";
 import { onMount } from "svelte";
-import type { AnimeItem } from "../../data/anime";
-import type { BookCategory, BookItem } from "@/types/BooksConfig";
+import type { BookItem, BookStatus } from "@/types/booksConfig";
 
-export type AnimeLayoutMode = "grid" | "list";
+export type BookLayoutMode = "grid" | "list";
 
 let {
-	animes = [] as BookItem[],
+	items = [] as BookItem[],
 	title = i18n(I18nKey.books),
 	subtitle = i18n(I18nKey.booksBanner),
 	pageSize = 12,
 }: {
-	animes?: BookItem[];
+	items?: BookItem[];
 	title?: string;
 	subtitle?: string;
 	pageSize?: number;
 } = $props();
 
-const ANIME_LAYOUT_KEY = "shirone:anime-layout-mode";
+const BOOK_LAYOUT_KEY = "shirone:books-layout-mode";
+
+const BOOK_STATUS_META: Record<BookStatus, { key: I18nKey; icon: string }> = {
+	reading: {
+		key: I18nKey.booksStatusReading,
+		icon: "material-symbols:auto-stories-outline-rounded",
+	},
+	finished: {
+		key: I18nKey.booksStatusFinished,
+		icon: "material-symbols:check-circle-outline-rounded",
+	},
+	backlog: {
+		key: I18nKey.booksStatusBacklog,
+		icon: "material-symbols:bookmark-outline-rounded",
+	},
+	wishlist: {
+		key: I18nKey.booksStatusWishlist,
+		icon: "material-symbols:favorite-outline-rounded",
+	},
+};
 
 let query = $state("");
 let selectedStatus = $state("");
@@ -46,36 +60,35 @@ let page = $state(1);
 let mounted = $state(false);
 let toolsEl = $state<HTMLElement | null>(null);
 
-/** 布局形态：番剧页专属独立偏好，默认海报网格 (grid) */
-let listMode = $state<AnimeLayoutMode>("grid");
+let listMode = $state<BookLayoutMode>("grid");
 let listEl = $state<HTMLElement | null>(null);
 
-const LIST_MODE_CLASS: Record<AnimeLayoutMode, string> = {
-	grid: "anime-list--grid",
-	list: "anime-list--list",
+const LIST_MODE_CLASS: Record<BookLayoutMode, string> = {
+	grid: "books-list--grid",
+	list: "books-list--list",
 };
 
-/** 状态筛选 chips：只列数据中出现的状态（单选，再点取消 = 全部） */
+/** Status chips: only statuses that appear in the data (single select, click again = all) */
 const statusItems = $derived(
-	Array.from(new Set(animes.map((book) => book.status))).map((status) => ({
+	Array.from(new Set(items.map((book) => book.status))).map((status) => ({
 		value: status,
-		label: i18n(ANIME_STATUS_META[status].key),
-		leadingIcon: ANIME_STATUS_META[status].icon,
+		label: i18n(BOOK_STATUS_META[status].key),
+		leadingIcon: BOOK_STATUS_META[status].icon,
 	})),
 );
 
 const filtered = $derived.by(() => {
 	const normalizedQuery = query.trim().toLowerCase();
-	return animes.filter((anime) => {
+	return items.filter((book) => {
 		if (selectedStatus && book.status !== selectedStatus) return false;
 		if (!normalizedQuery) return true;
 		return [
-          book.title,
-          book.author,
-          book.year ?? "",
-          book.description,
-          ...(book.tags ?? []),
-].some((val) => val.toLowerCase().includes(normalized));
+			book.title,
+			book.author,
+			book.year ?? "",
+			book.description,
+			...(book.tags ?? []),
+		].some((val) => val.toLowerCase().includes(normalizedQuery));
 	});
 });
 
@@ -104,6 +117,7 @@ const listHistory = createListHistory({
 	},
 	element: () => toolsEl,
 });
+
 function setQuery(value: string) {
 	query = value;
 	page = 1;
@@ -122,9 +136,9 @@ function changePage(value: number) {
 	listHistory.scroll();
 }
 
-function readStoredLayoutMode(): AnimeLayoutMode {
+function readStoredLayoutMode(): BookLayoutMode {
 	try {
-		const stored = localStorage.getItem(ANIME_LAYOUT_KEY);
+		const stored = localStorage.getItem(BOOK_LAYOUT_KEY);
 		if (stored === "list" || stored === "grid") return stored;
 	} catch {
 		/* Ignore local storage access failure */
@@ -132,8 +146,7 @@ function readStoredLayoutMode(): AnimeLayoutMode {
 	return "grid";
 }
 
-/** 切布局：切类前记录卡片位置，下一帧逐卡 FLIP 平移（reduced-motion 跳变） */
-function switchLayoutMode(mode: AnimeLayoutMode) {
+function switchLayoutMode(mode: BookLayoutMode) {
 	if (mode === listMode) return;
 	const cards = Array.from(
 		listEl?.querySelectorAll<HTMLElement>(".book-card") ?? [],
@@ -141,7 +154,7 @@ function switchLayoutMode(mode: AnimeLayoutMode) {
 	const before = cards.map((card) => card.getBoundingClientRect());
 	listMode = mode;
 	try {
-		localStorage.setItem(ANIME_LAYOUT_KEY, mode);
+		localStorage.setItem(BOOK_LAYOUT_KEY, mode);
 	} catch {
 		/* Ignore local storage access failure */
 	}
@@ -161,17 +174,17 @@ onMount(() => {
 });
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="anime-section px-8 py-6">
+<Card color="var(--card-bg)" radius="l" class="books-section px-8 py-6">
 	<PageHeader
-		icon="material-symbols:book-outline"
+		icon="material-symbols:menu-book-outline-rounded"
 		{title}
 		{subtitle}
 	/>
 
-	{#if book.length > 0}
-		<div class="book-section__tools" bind:this={toolsEl} tabindex="-1">
-			<div class="book-section__search-row">
-				<div class="book-section__search">
+	{#if items.length > 0}
+		<div class="books-section__tools" bind:this={toolsEl} tabindex="-1">
+			<div class="books-section__search-row">
+				<div class="books-section__search">
 					<TextField
 						type="search"
 						bind:value={() => query, setQuery}
@@ -186,7 +199,7 @@ onMount(() => {
 					{#if query}
 						<button
 							type="button"
-							class="book-section__search-clear"
+							class="books-section__search-clear"
 							aria-label={i18n(I18nKey.clear)}
 							onclick={() => setQuery("")}
 						>
@@ -195,11 +208,11 @@ onMount(() => {
 					{/if}
 				</div>
 
-				<div class="book-section__layout-switch" role="group" aria-label={i18n(I18nKey.layoutMode)}>
+				<div class="books-section__layout-switch" role="group" aria-label={i18n(I18nKey.layoutMode)}>
 					<button
 						type="button"
-						class="book-section__layout-btn"
-						class:book-section__layout-btn--active={listMode === "grid"}
+						class="books-section__layout-btn"
+						class:books-section__layout-btn--active={listMode === "grid"}
 						aria-label={i18n(I18nKey.layoutGrid)}
 						title={i18n(I18nKey.layoutGrid)}
 						aria-pressed={listMode === "grid"}
@@ -209,8 +222,8 @@ onMount(() => {
 					</button>
 					<button
 						type="button"
-						class="book-section__layout-btn"
-						class:book-section__layout-btn--active={listMode === "list"}
+						class="books-section__layout-btn"
+						class:books-section__layout-btn--active={listMode === "list"}
 						aria-label={i18n(I18nKey.layoutList)}
 						title={i18n(I18nKey.layoutList)}
 						aria-pressed={listMode === "list"}
@@ -221,9 +234,9 @@ onMount(() => {
 				</div>
 			</div>
 
-			<div class="book-section__filter-row">
+			<div class="books-section__filter-row">
 				{#if statusItems.length > 1}
-					<div class="book-section__chips">
+					<div class="books-section__chips">
 						<Chips
 							items={statusItems}
 							variant="filter"
@@ -241,34 +254,29 @@ onMount(() => {
 
 	{#if visibleItems.length > 0}
 		{#key JSON.stringify([query, selectedStatus, currentPage])}
-			<div class="anime-list {LIST_MODE_CLASS[listMode]}" bind:this={listEl}>
-				{#each visibleItems as anime, i (book.title)}
-					<BookCard {books} delay={Math.min(i, 3) * 25} />
+			<div class="books-list {LIST_MODE_CLASS[listMode]}" bind:this={listEl}>
+				{#each visibleItems as book, i (book.id)}
+					<BookCard {book} delay={Math.min(i, 3) * 25} />
 				{/each}
 			</div>
 		{/key}
 		{#if !mounted && filtered.length > size}
 			<noscript>
-				<div class="anime-list anime-list--grid">
-					{#each filtered.slice(size) as anime (anime.title)}
-						<AnimeCard {anime} />
+				<div class="books-list books-list--grid">
+					{#each filtered.slice(size) as book (book.id)}
+						<BookCard {book} />
 					{/each}
 				</div>
 			</noscript>
 		{/if}
 	{:else}
-		<div class="anime-section__empty">
-			{#if animes.length === 0}
-				<Icon icon="material-symbols:tv-off-outline-rounded" aria-hidden="true" />
-				<span>{i18n(I18nKey.animeSyncEmpty)}</span>
-			{:else}
-				<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-				<span>{i18n(I18nKey.animeNoResults)}</span>
-			{/if}
+		<div class="books-section__empty">
+			<Icon icon="material-symbols:menu-book-outline-rounded" aria-hidden="true" />
+			<span>{i18n(I18nKey.booksNoResults)}</span>
 		</div>
 	{/if}
 	{#if totalPages > 1}
-		<div class="anime-section__pagination">
+		<div class="books-section__pagination">
 			<ListPagination {currentPage} {totalPages} onpagechange={changePage} />
 		</div>
 	{/if}
@@ -281,10 +289,9 @@ onMount(() => {
 	display: block
 
 	@media (max-width: bp-sm - 1px)
-		/* 卡片容器（Card 原子根）移动端收窄内边距 */
 		padding: 1rem 0.75rem
 
-		.anime-list--grid, .anime-list--list
+		.books-list--grid, .books-list--list
 			padding-top: 1rem
 			gap: 0.625rem
 
@@ -342,7 +349,6 @@ onMount(() => {
 		width: 100%
 
 	&__chips
-		/* Let the count wrap before squeezing a wrapping Chips group. */
 		flex: 0 1 auto
 		min-width: 0
 		max-width: 100%
@@ -411,8 +417,7 @@ onMount(() => {
 			height: 2.75rem
 			color: var(--outline)
 
-/* 海报网格（grid）：手机 2 列、平板 3 列、电脑端精准 4 列，紧凑美观 */
-.anime-list--grid
+.books-list--grid
 	display: grid
 	grid-template-columns: repeat(2, 1fr)
 	gap: 0.875rem
@@ -426,9 +431,7 @@ onMount(() => {
 		grid-template-columns: repeat(4, 1fr)
 		gap: 1rem
 
-/* 横向列表（list）：单列，超宽视口双列；卡片横排（封面固定宽 + 正文铺开）。
-   跨组件边界覆盖卡片内部类，统一走 :global（容器级驱动，规则集中在布局拥有方）。 */
-.anime-list--list
+.books-list--list
 	display: grid
 	grid-template-columns: 1fr
 	gap: 1rem
@@ -455,5 +458,4 @@ onMount(() => {
 
 	:global(.book-card__desc)
 		-webkit-line-clamp: 3
-
 </style>

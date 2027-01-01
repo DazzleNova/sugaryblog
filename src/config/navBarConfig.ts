@@ -8,6 +8,7 @@ import { devicesConfig } from "@/config/devicesConfig";
 import { friendsConfig } from "@/config/friendsConfig";
 import { gamesConfig } from "@/config/gamesConfig";
 import { booksConfig } from "@/config/booksConfig";
+import { recordsConfig } from "@/config/recordsConfig";
 import { momentsConfig } from "@/config/momentsConfig";
 import { projectsConfig } from "@/config/projectsConfig";
 import { seriesConfig } from "@/config/seriesConfig";
@@ -98,6 +99,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
         url: "/books/",
         icon: "material-symbols:book-outline",
         pageKey: "books",
+    },
+	Records: {
+        name: i18n(I18nKey.records),
+        url: "/records/",
+        icon: "material-symbols:album-outline",
+        pageKey: "records",
     },
 	Timeline: {
 		name: i18n(I18nKey.timeline),

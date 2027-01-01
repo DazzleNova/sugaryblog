@@ -11,18 +11,18 @@ if (!gamesConfig.enable) {
 	return Astro.redirect("/404/");
 }
 
-const pageTitle = resolveI18nText(gamesConfig.title, I18nKey.games);
+const pageTitle = resolveI18nText(gamesConfig.title, I18nKey.books);
 const pageDescription = resolveI18nText(
 	gamesConfig.description,
-	I18nKey.gamesBanner,
+	I18nKey.booksBanner,
 );
 
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
 // /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
 const items = await Promise.all(
-	resolveGamesData(gamesConfig).map(async (game) => ({
-		...game,
-		cover: game.cover ? await resolveAsset(game.cover) : undefined,
+	resolveBooksData(booksConfig).map(async (books) => ({
+		...books,
+		cover: books.cover ? await resolveAsset(books.cover) : undefined,
 	})),
 );
 ---
@@ -32,8 +32,8 @@ const items = await Promise.all(
 	description={pageDescription}
 	page="games"
 >
-	<GamesSection
-		categories={gamesConfig.categories}
+	<BooksSection
+		categories={booksConfig.categories}
 		items={items}
 		title={pageTitle}
 		subtitle={pageDescription}

@@ -26,7 +26,7 @@ export const recordsConfig: RecordsConfig = withUserConfig("records", {
     {
       key: "rock",
       label: "Rock",
-      icon: "material-symbols:electric-guitar-outline-rounded",
+      icon: "material-symbols:headphones-outline-rounded",
       description: "Rock, metal and punk",
     },
     {

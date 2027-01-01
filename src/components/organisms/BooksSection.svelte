@@ -57,7 +57,7 @@ const LIST_MODE_CLASS: Record<AnimeLayoutMode, string> = {
 
 /** 状态筛选 chips：只列数据中出现的状态（单选，再点取消 = 全部） */
 const statusItems = $derived(
-	Array.from(new Set(animes.map((anime) => book.status))).map((status) => ({
+	Array.from(new Set(animes.map((book) => book.status))).map((status) => ({
 		value: status,
 		label: i18n(ANIME_STATUS_META[status].key),
 		leadingIcon: ANIME_STATUS_META[status].icon,
@@ -136,7 +136,7 @@ function readStoredLayoutMode(): AnimeLayoutMode {
 function switchLayoutMode(mode: AnimeLayoutMode) {
 	if (mode === listMode) return;
 	const cards = Array.from(
-		listEl?.querySelectorAll<HTMLElement>(".anime-card") ?? [],
+		listEl?.querySelectorAll<HTMLElement>(".book-card") ?? [],
 	);
 	const before = cards.map((card) => card.getBoundingClientRect());
 	listMode = mode;
@@ -168,7 +168,7 @@ onMount(() => {
 		{subtitle}
 	/>
 
-	{#if animes.length > 0}
+	{#if book.length > 0}
 		<div class="book-section__tools" bind:this={toolsEl} tabindex="-1">
 			<div class="book-section__search-row">
 				<div class="book-section__search">
@@ -186,7 +186,7 @@ onMount(() => {
 					{#if query}
 						<button
 							type="button"
-							class="anime-section__search-clear"
+							class="book-section__search-clear"
 							aria-label={i18n(I18nKey.clear)}
 							onclick={() => setQuery("")}
 						>

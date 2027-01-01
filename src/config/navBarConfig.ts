@@ -169,6 +169,7 @@ const defaultNavBarConfig: NavBarConfig = {
 				LinkPresets.Devices,
 				LinkPresets.Games,
 				LinkPresets.Books,
+				LinkPresets.Records,
 				LinkPresets.Skills,
 				// 分类/标签入口不进导航菜单（避免菜单项过多），预设已登记指向独立页面，
 				// 需要时取消注释即可
@@ -208,6 +209,7 @@ const unavailableFeatureRoutes: ReadonlySet<string> = new Set([
 	...(devicesConfig.enable ? [] : ["/devices"]),
 	...(gamesConfig.enable ? [] : ["/games"]),
 	...(booksConfig.enable ? [] : ["/books"]),
+	...(recordsConfig.enable ? [] : ["/records"]),
 	...(timelineConfig.enable ? [] : ["/timeline"]),
 	...(aboutConfig.enable ? [] : ["/about"]),
 	...(seriesConfig.enable ? [] : ["/series"]),

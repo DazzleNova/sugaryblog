@@ -9,6 +9,8 @@ import { gamesData } from "../data/games.ts";
 import { projectsData } from "../data/projects.ts";
 import { skillsData } from "../data/skills.ts";
 import { timelineData } from "../data/timeline.ts";
+import { booksData } from "../data/books.ts";
+import type { BookItem, BooksConfig } from "../types/booksConfig.ts";
 import type { DeviceItem, DevicesConfig } from "../types/devicesConfig.ts";
 import type { GameItem, GamesConfig } from "../types/gamesConfig.ts";
 import type { ProjectItem, ProjectsConfig } from "../types/projectsConfig.ts";
@@ -228,6 +230,27 @@ export function resolveGamesData(
 	customItems?: readonly GameItem[],
 ): GameItem[] {
 	const source = customItems ?? config.items ?? gamesData;
+	const enabledItems = source.filter((item) => item.enable !== false);
+	const filtered = filterByDisabledKeys(
+		enabledItems,
+		config.disabledIds ?? config.disabledKeys,
+		(item) => item.id,
+	);
+	return filtered.map((item) => ({
+		...item,
+		cover: item.cover
+			? item.cover.startsWith("/")
+				? url(item.cover)
+				: item.cover
+			: undefined,
+	}));
+}
+
+export function resolveBooksData(
+	config: BooksConfig,
+	customItems?: readonly BookItem[],
+): BookItem[] {
+	const source = customItems ?? config.items ?? booksData;
 	const enabledItems = source.filter((item) => item.enable !== false);
 	const filtered = filterByDisabledKeys(
 		enabledItems,

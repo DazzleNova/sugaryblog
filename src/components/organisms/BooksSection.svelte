@@ -57,7 +57,7 @@ const LIST_MODE_CLASS: Record<AnimeLayoutMode, string> = {
 
 /** 状态筛选 chips：只列数据中出现的状态（单选，再点取消 = 全部） */
 const statusItems = $derived(
-	Array.from(new Set(animes.map((anime) => anime.status))).map((status) => ({
+	Array.from(new Set(animes.map((anime) => book.status))).map((status) => ({
 		value: status,
 		label: i18n(ANIME_STATUS_META[status].key),
 		leadingIcon: ANIME_STATUS_META[status].icon,
@@ -437,23 +437,23 @@ onMount(() => {
 	@media (min-width: 88rem)
 		grid-template-columns: repeat(2, 1fr)
 
-	:global(.anime-card)
+	:global(.book-card)
 		flex-direction: row
 
-	:global(.anime-card__cover)
+	:global(.book-card__cover)
 		width: 8.5rem
 		flex-shrink: 0
 
 		@media (min-width: 48rem)
 			width: 11rem
 
-	:global(.anime-card__body)
+	:global(.book-card__body)
 		flex: 1
 		min-width: 0
 		padding: 1.125rem 1.25rem
 		justify-content: space-between
 
-	:global(.books-card__desc)
+	:global(.book-card__desc)
 		-webkit-line-clamp: 3
 
 </style>

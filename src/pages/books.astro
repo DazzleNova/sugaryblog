@@ -7,13 +7,13 @@ import { resolveI18nText } from "@utils/i18n-utils";
 import { booksConfig } from "@/config/booksConfig";
 import { resolveBooksData } from "@/utils/feature-data";
 
-if (!gamesConfig.enable) {
+if (!booksConfig.enable) {
 	return Astro.redirect("/404/");
 }
 
-const pageTitle = resolveI18nText(gamesConfig.title, I18nKey.books);
+const pageTitle = resolveI18nText(booksConfig.title, I18nKey.books);
 const pageDescription = resolveI18nText(
-	gamesConfig.description,
+	booksConfig.description,
 	I18nKey.booksBanner,
 );
 

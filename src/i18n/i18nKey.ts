@@ -123,6 +123,18 @@ enum I18nKey {
     booksStatusBacklog = "booksStatusBacklog",
     booksStatusWishlist = "booksStatusWishlist",
 
+	records = "records",
+    recordsBanner = "recordsBanner",
+    recordsCounts = "recordsCounts",
+    recordsNoResults = "recordsNoResults",
+    recordsSearchPlaceholder = "recordsSearchPlaceholder",
+    recordsCategoryLabel = "recordsCategoryLabel",
+    recordsViewDetails = "recordsViewDetails",
+    recordsReview = "recordsReview",
+    recordsFeatured = "recordsFeatured",
+    recordsMediaDigital = "recordsMediaDigital",
+    recordsMediaCd = "recordsMediaCd",
+
 
 	timeline = "timeline",
 	timelineBanner = "timelineBanner",

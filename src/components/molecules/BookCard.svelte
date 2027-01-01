@@ -12,7 +12,6 @@ import Icon from "@components/atoms/display/Icon.svelte";
 import Skeleton from "@components/atoms/display/Skeleton.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
 import { i18n } from "@i18n/translation";
-import { ANIME_STATUS_META } from "@utils/anime/status";
 import { imageFeedback } from "@utils/image-feedback";
 import { reveal } from "@utils/motion";
 import { url } from "@utils/url-utils";
@@ -22,15 +21,15 @@ let {
 	anime,
 	/** stagger 入场延迟 ms（由列表传入：第 i 项 i × step） */
 	delay = 0,
-}: { anime: AnimeItem; delay?: number } = $props();
+}: { book: BookItem; delay?: number } = $props();
 
-const statusMeta = $derived(ANIME_STATUS_META[anime.status]);
-const isWatching = $derived(
-	anime.status === "watching" && anime.progress !== undefined,
+const statusMeta = $derived([book.status]);
+const isReading = $derived(
+	book.status === "reading" && book.progress !== undefined,
 );
 const progressRatio = $derived(
 	anime.progress && anime.progress.total > 0
-		? Math.min(anime.progress.watched / anime.progress.total, 1)
+		? Math.min(anime.progress.watched / book.progress.total, 1)
 		: 0,
 );
 const metaLine = $derived(
@@ -39,103 +38,100 @@ const metaLine = $derived(
 </script>
 
 <article
-	class="anime-card"
-	data-status={anime.status}
-	style={`--anime-status-color: ${statusMeta.color};`}
+	class="book-card"
+	data-status={book.status}
+	style={`--book-status-color: ${statusMeta.color};`}
 	use:reveal={{ delay }}
 >
 	<!-- 封面内部内容（img/占位 + 播放层 + 评分）：link/非 link 两分支共享，避免重复维护 -->
 	{#snippet coverContent()}
-		{#if anime.cover}
+		{#if book.cover}
 			<img
-				class="anime-card__cover-img"
-				src={url(anime.cover)}
-				alt={anime.title}
+				class="book-card__cover-img"
+				src={url(book.cover)}
+				alt={book.title}
 				loading="lazy"
 				referrerpolicy="no-referrer"
-				use:imageFeedback={anime.cover}
+				use:imageFeedback={book.cover}
 			/>
-			<span class="anime-card__loading" aria-hidden="true">
+			<span class="book-card__loading" aria-hidden="true">
 				<Skeleton width="100%" height="100%" radius="0" />
 			</span>
 		{/if}
-		<span class="anime-card__placeholder" aria-hidden="true">
-			<Icon icon="material-symbols:live-tv-outline-rounded" />
+		<span class="book-card__placeholder" aria-hidden="true">
+			<Icon icon="material-symbols:book-outline" />
 		</span>
-		<span class="anime-card__scrim" aria-hidden="true"></span>
+		<span class="book-card__scrim" aria-hidden="true"></span>
 		{#if anime.link}
 			<!-- 可点封面：悬停深色 scrim + 播放钮 -->
 			<span class="anime-card__play" aria-hidden="true">
 				<Icon icon="material-symbols:play-arrow-rounded" />
 			</span>
 		{/if}
-		<span class="anime-card__rating">
+		<span class="book-card__rating">
 			<Icon icon="material-symbols:star-rounded" aria-hidden="true" />
-			<span>{anime.rating}</span>
+			<span>{book.rating}</span>
 		</span>
 	{/snippet}
 
-	{#if anime.link}
-		<a
-			class="anime-card__cover"
-			href={anime.link}
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label={`${anime.title} ${anime.rating}`}
-		>
-			{#if !anime.cover}
-				<span class="sr-only">{anime.title}</span>
-			{/if}
-			{@render coverContent()}
-		</a>
 	{:else}
-		<div class="anime-card__cover">
+		<div class="book-card__cover">
 			{@render coverContent()}
 		</div>
 	{/if}
 
-	<div class="anime-card__body">
-		<div class="anime-card__header-row">
-			<span class="anime-card__status">
-				<span class="anime-card__status-dot" aria-hidden="true"></span>
+	<div class="book-card__body">
+		<div class="book-card__header-row">
+			<span class="book-card__status">
+				<span class="book-card__status-dot" aria-hidden="true"></span>
 				{i18n(statusMeta.key)}
 			</span>
 		</div>
 
-		<span class="anime-card__title" title={anime.title}>{anime.title}</span>
+		<span class="book-card__title" title={anime.title}>{anime.title}</span>
 
 		{#if isWatching && anime.progress}
-			<div class="anime-card__progress">
-				<span class="anime-card__progress-track">
+			<div class="book-card__progress">
+				<span class="book-card__progress-track">
 					<ProgressIndicator
 						progress={progressRatio}
 						label={`${anime.progress.watched}/${anime.progress.total}`}
 					/>
 				</span>
-				<span class="anime-card__progress-text">{anime.progress.watched}/{anime.progress.total}</span>
+				<span class="book-card__progress-text">{book.progress.watched}/{anime.progress.total}</span>
 			</div>
 		{/if}
 
-		{#if anime.description}
-			<p class="anime-card__desc">{anime.description}</p>
+		{#if book.description}
+			<p class="book-card__desc">{book.description}</p>
 		{/if}
 
 		{#if metaLine}
-			<p class="anime-card__meta">{metaLine}</p>
+			<p class="book-card__meta">{metaLine}</p>
 		{/if}
 
-		{#if anime.genres.length > 0}
-			<div class="anime-card__genres">
-				{#each anime.genres as genre (genre)}
-					<span class="anime-card__genre">#{genre}</span>
+		{#if book.genres.length > 0}
+			<div class="book-card__genres">
+				{#each book.genres as genre (genre)}
+					<span class="book-card__genre">#{genre}</span>
 				{/each}
 			</div>
 		{/if}
+		<div class="book-card__actions">
+  {#if book.reviewUrl}
+    <a class="book-card__action" href={book.reviewUrl}>{i18n(I18nKey.booksReview)}</a>
+  {/if}
+  {#if book.link}
+    <a class="book-card__action" href={book.link} target="_blank" rel="noopener noreferrer">
+      {i18n(I18nKey.booksViewDetails)}
+    </a>
+  {/if}
+</div>
 	</div>
 </article>
 
 <style lang="stylus">
-.anime-card
+.book-card
 	position: relative
 	display: flex
 	flex-direction: column
@@ -173,7 +169,7 @@ const metaLine = $derived(
 		/* The action owns this runtime attribute; exclude it from CSS pruning. */
 		&:global([data-image-state="pending"]), &:global([data-image-state="error"])
 			opacity: 0
-		.anime-card:hover &
+		.book-card:hover &
 			transform: scale(1.05)
 
 	/* 封面顶部/底部渐变暗影（确保评分徽标可读性） */
@@ -184,7 +180,7 @@ const metaLine = $derived(
 		background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 40%, rgba(0, 0, 0, 0.25) 100%)
 		opacity: 0.6
 		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
-		.anime-card:hover &
+		.book-card:hover &
 			opacity: 0.8
 
 	/* 悬停播放层：深色 scrim + 圆形播放钮（仅 link 卡片），hover 淡入放大 */
@@ -205,7 +201,7 @@ const metaLine = $derived(
 			height: 2.75rem
 			color: #fff
 			filter: drop-shadow(0 0.125rem 0.375rem rgba(0, 0, 0, 0.5))
-		.anime-card:hover &
+		.book-card:hover &
 			opacity: 1
 			transform: scale(1)
 
@@ -351,17 +347,52 @@ const metaLine = $derived(
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
 		&:hover
 			color: var(--primary)
+	&__footer
+		display: flex
+		flex-wrap: wrap
+		align-items: center
+		justify-content: flex-end
+		gap: 0.5rem
+		margin-top: auto
+		padding-top: 0.25rem
 
-:global(html.motion-reduced) .anime-card,
-:global(html.motion-reduced) .anime-card__cover-img,
-:global(html.motion-reduced) .anime-card__play
+	&__link
+		display: inline-flex
+		align-items: center
+		gap: 0.3125rem
+		padding: 0.3125rem 0.75rem
+		min-height: 2.25rem
+		border-radius: var(--shape-corner-m)
+		background: unquote("color-mix(in oklab, var(--primary) 8%, transparent)")
+		color: var(--primary)
+		font: var(--m3e-type-label-medium)
+		font-weight: 600
+		text-decoration: none
+		border: 1px solid unquote("color-mix(in oklab, var(--primary) 16%, transparent)")
+		transition:
+			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			box-shadow var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&:hover
+			background: unquote("color-mix(in oklab, var(--primary) 16%, transparent)")
+			box-shadow: var(--m3e-elevation-1)
+			transform: translateY(-1px)
+
+		> :global(svg)
+			width: 1rem
+			height: 1rem
+
+:global(html.motion-reduced) .book-card,
+:global(html.motion-reduced) .book-card__cover-img,
+:global(html.motion-reduced) .book-card__play
 	transition: none
 	transform: none
 
 @media (prefers-reduced-motion: reduce)
-	.anime-card,
-	.anime-card__cover-img,
-	.anime-card__play
+	.book-card,
+	.book-card__cover-img,
+	.book-card__play
 		transition: none
 		transform: none
 </style>

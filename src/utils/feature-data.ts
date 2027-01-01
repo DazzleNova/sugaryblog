@@ -14,6 +14,7 @@ import type { GameItem, GamesConfig } from "../types/gamesConfig.ts";
 import type { ProjectItem, ProjectsConfig } from "../types/projectsConfig.ts";
 import type { SkillItem, SkillsConfig } from "../types/skillsConfig.ts";
 import type { TimelineConfig, TimelineItem } from "../types/timelineConfig.ts";
+import type { BooksConfig, BookItem } from "../types/booksConfig.ts";
 import { url } from "./url-utils.ts";
 
 /**
@@ -243,3 +244,25 @@ export function resolveGamesData(
 			: undefined,
 	}));
 }
+
+export function resolveBooksData(
+	config: BooksConfig,
+	customItems?: readonly BookItem[],
+): BookItem[] {
+	const source = customItems ?? config.items ?? booksData;
+	const enabledItems = source.filter((item) => item.enable !== false);
+	const filtered = filterByDisabledKeys(
+		enabledItems,
+		config.disabledIds ?? config.disabledKeys,
+		(item) => item.id,
+	);
+	return filtered.map((item) => ({
+		...item,
+		cover: item.cover
+			? item.cover.startsWith("/")
+				? url(item.cover)
+				: item.cover
+			: undefined,
+	}));
+}
+

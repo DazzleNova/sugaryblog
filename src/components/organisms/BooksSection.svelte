@@ -70,13 +70,12 @@ const filtered = $derived.by(() => {
 		if (selectedStatus && book.status !== selectedStatus) return false;
 		if (!normalizedQuery) return true;
 		return [
-			book.title,
-			book.author,
-			book.description,
-			book.year ?? "",
-			...(item.tags ?? [])
-			...book.genres,
-		].some((val) => val.toLowerCase().includes(normalizedQuery));
+          book.title,
+          book.author,
+          book.year ?? "",
+          book.description,
+          ...(book.tags ?? []),
+].some((val) => val.toLowerCase().includes(normalized));
 	});
 });
 
@@ -454,7 +453,7 @@ onMount(() => {
 		padding: 1.125rem 1.25rem
 		justify-content: space-between
 
-	:global(.anime-card__desc)
+	:global(.books-card__desc)
 		-webkit-line-clamp: 3
 
 </style>

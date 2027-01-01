@@ -8,35 +8,25 @@ import { booksConfig } from "@/config/booksConfig";
 import { resolveBooksData } from "@/utils/feature-data";
 
 if (!booksConfig.enable) {
-	return Astro.redirect("/404/");
+  return Astro.redirect("/404/");
 }
 
 const pageTitle = resolveI18nText(booksConfig.title, I18nKey.books);
-const pageDescription = resolveI18nText(
-	booksConfig.description,
-	I18nKey.booksBanner,
-);
+const pageDescription = resolveI18nText(booksConfig.description, I18nKey.booksBanner);
 
-// 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
-// /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
 const items = await Promise.all(
-	resolveBooksData(booksConfig).map(async (books) => ({
-		...books,
-		cover: books.cover ? await resolveAsset(books.cover) : undefined,
-	})),
+  resolveBooksData(booksConfig).map(async (book) => ({
+    ...book,
+    cover: book.cover ? await resolveAsset(book.cover) : undefined,
+  })),
 );
 ---
 
-<MainGridLayout
-	title={pageTitle}
-	description={pageDescription}
-	page="games"
->
-	<BooksSection
-		categories={booksConfig.categories}
-		items={items}
-		title={pageTitle}
-		subtitle={pageDescription}
-		client:visible
-	/>
+<MainGridLayout title={pageTitle} description={pageDescription} page="books">
+  <BooksSection
+    categories={booksConfig.categories}
+    items={items}
+    title={pageTitle}
+    subtitle={pageDescription}
+  />
 </MainGridLayout>

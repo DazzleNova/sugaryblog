@@ -1,0 +1,38 @@
+---
+/** Records page: config rules are applied at build time, then the section is handed the data. */
+import RecordsSection from "@components/organisms/RecordsSection.svelte";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveAsset } from "@utils/asset-utils";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { recordsConfig } from "@/config/recordsConfig";
+import { resolveRecordsData } from "@/utils/feature-data";
+
+if (!recordsConfig.enable) {
+  return Astro.redirect("/404/");
+}
+
+const pageTitle = resolveI18nText(recordsConfig.title, I18nKey.records);
+const pageDescription = resolveI18nText(
+  recordsConfig.description,
+  I18nKey.recordsBanner,
+);
+
+// Resolve covers at build time: src/assets relative paths go through the
+// Astro image pipeline; /public paths and remote URLs pass through.
+const items = await Promise.all(
+  resolveRecordsData(recordsConfig).map(async (record) => ({
+    ...record,
+    cover: record.cover ? await resolveAsset(record.cover) : undefined,
+  })),
+);
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription} page="records">
+  <RecordsSection
+    categories={recordsConfig.categories}
+    items={items}
+    title={pageTitle}
+    subtitle={pageDescription}
+  />
+</MainGridLayout>

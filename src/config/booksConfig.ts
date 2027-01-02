@@ -1,4 +1,4 @@
-import type { booksConfig } from "@/types/booksConfig";
+import type { BooksConfig } from "@/types/booksConfig";
 import { withUserConfig } from "../utils/config-overlay.ts";
 
 

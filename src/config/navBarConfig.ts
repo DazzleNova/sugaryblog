@@ -7,6 +7,8 @@ import { compassConfig } from "@/config/compassConfig";
 import { devicesConfig } from "@/config/devicesConfig";
 import { friendsConfig } from "@/config/friendsConfig";
 import { gamesConfig } from "@/config/gamesConfig";
+import { booksConfig } from "@/config/booksConfig";
+import { recordsConfig } from "@/config/recordsConfig";
 import { momentsConfig } from "@/config/momentsConfig";
 import { projectsConfig } from "@/config/projectsConfig";
 import { seriesConfig } from "@/config/seriesConfig";
@@ -92,6 +94,18 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:sports-esports-outline-rounded",
 		pageKey: "games",
 	},
+	Books: {
+        name: i18n(I18nKey.books),
+        url: "/books/",
+        icon: "material-symbols:book-outline",
+        pageKey: "books",
+    },
+	Records: {
+        name: i18n(I18nKey.records),
+        url: "/records/",
+        icon: "material-symbols:album-outline",
+        pageKey: "records",
+    },
 	Timeline: {
 		name: i18n(I18nKey.timeline),
 		url: "/timeline/",
@@ -154,6 +168,8 @@ const defaultNavBarConfig: NavBarConfig = {
 				LinkPresets.Projects,
 				LinkPresets.Devices,
 				LinkPresets.Games,
+				LinkPresets.Books,
+				LinkPresets.Records,
 				LinkPresets.Skills,
 				// 分类/标签入口不进导航菜单（避免菜单项过多），预设已登记指向独立页面，
 				// 需要时取消注释即可
@@ -192,6 +208,8 @@ const unavailableFeatureRoutes: ReadonlySet<string> = new Set([
 	...(projectsConfig.enable ? [] : ["/projects"]),
 	...(devicesConfig.enable ? [] : ["/devices"]),
 	...(gamesConfig.enable ? [] : ["/games"]),
+	...(booksConfig.enable ? [] : ["/books"]),
+	...(recordsConfig.enable ? [] : ["/records"]),
 	...(timelineConfig.enable ? [] : ["/timeline"]),
 	...(aboutConfig.enable ? [] : ["/about"]),
 	...(seriesConfig.enable ? [] : ["/series"]),

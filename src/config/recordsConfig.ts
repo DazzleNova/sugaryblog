@@ -14,8 +14,8 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  */
 export const recordsConfig: RecordsConfig = withUserConfig("records", {
   enable: true,
-  title: "Music Collection",
-  description: "Here is where I list all the albums I own, digitally and physically. I sometimes write about them. If I write anything about an album, there will be a link at the bottom of their card, along with the link to the artist.",
+  title: "$t:records",
+  description: "$t:recordsBanner",
   categories: [
     {
       key: "pop",

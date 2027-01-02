@@ -131,8 +131,8 @@ export const en: Translation = {
     [Key.booksStatusBacklog]: "Backlog",
     [Key.booksStatusWishlist]: "Wishlist",
 
-	[Key.records] = "records",
-    [Key.recordsBanner] = "recordsBanner",
+	[Key.records] = "Music Collection",
+    [Key.recordsBanner] = "Here is where I list all the albums I own, digitally and physically. I sometimes write about them. If I write anything about an album, there will be a link at the bottom of their card, along with the link to the artist.",
     [Key.recordsCounts] = "records",
     [Key.recordsNoResults] = "No records matches your filters",
     [Key.recordsSearchPlaceholder] = "Search",

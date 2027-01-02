@@ -136,7 +136,7 @@ export const en: Translation = {
     [Key.recordsCounts]: "records",
     [Key.recordsNoResults]: "No records matches your filters",
     [Key.recordsSearchPlaceholder]: "Search",
-    [Key.recordsCategoryLabel]: "Genre",
+    [Key.recordsCategoryLabel]: "Music Genre",
     [Key.recordsViewDetails]: "Website",
     [Key.recordsReview]: "Read Review",
     [Key.recordsFeatured]: "Favorite",
